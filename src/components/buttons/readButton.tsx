@@ -1,6 +1,6 @@
 import { toast } from 'react-toastify';
-import { useTextToSpeech } from "../../hooks/useTextToSpeech";
-import type { VoiceConfig } from "../../types/voiceConfig";
+import { useTextToSpeech } from '../../hooks/useTextToSpeech';
+import type { VoiceConfig } from '../../types/voiceConfig';
 
 interface ReadButtonProps{
     className?:string;
@@ -8,18 +8,25 @@ interface ReadButtonProps{
     config?:VoiceConfig;
 }
 export default function ReadButton({className , text , config}:ReadButtonProps) { 
-    if (!text||!config){
-            toast.error("请输入文本");
-        }
+
     const { speak , stop ,isSpeaking} = useTextToSpeech();
     const handleClick = () =>{
-       
-        if (isSpeaking){
-        stop();
+        if (!config){
+            toast.dismiss(); 
+            toast.error('请先配置！');
+            return;
         }
-        speak(text,config)
-    }    
+        if (!text){
+            toast.dismiss(); 
+            toast.error('请输入文本');
+            return;
+        }
+        if (isSpeaking){
+            stop();
+        }
+        speak(text,config);
+    };    
     return (
-        <button  className={`${isSpeaking ? "bg-red-400" : "bg-green-400"} ${className}`} onClick={handleClick}>{isSpeaking?"停止":"朗读"}</button>
-    )
+        <button  className={`${isSpeaking ? 'bg-red-400' : 'bg-green-400'} ${className}`} onClick={handleClick}>{isSpeaking?'停止':'朗读'}</button>
+    );
 }
